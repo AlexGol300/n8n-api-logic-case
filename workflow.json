@@ -1,0 +1,234 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### 1. Входные данные\nЗдесь мы вручную задаем ID задачи (target_id), которую хотим получить из API.",
+        "height": 160,
+        "width": 240
+      },
+      "id": "sticky-note-1",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2. Запрос и Логика\nПолучаем данные из внешнего REST API и проверяем статус выполнения задачи.",
+        "height": 160,
+        "width": 380
+      },
+      "id": "sticky-note-2",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        20,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 3. Форматирование\nПреобразуем заголовок в UPPERCASE и добавляем статус на основе ветки IF.",
+        "height": 160,
+        "width": 280
+      },
+      "id": "sticky-note-3",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        480,
+        -280
+      ]
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        -96
+      ],
+      "id": "e6e9cabd-b9bd-4fe9-862c-39fcd1ca3ad4",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "=https://jsonplaceholder.typicode.com/todos/{{ $json.target_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        32,
+        -96
+      ],
+      "id": "8aebb953-e0e0-463b-9269-e08f35b8afce",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8e7e5982-9736-4602-81c6-a6d4254b5ee2",
+              "name": "=target_id",
+              "value": 4,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -160,
+        -96
+      ],
+      "id": "ac5d7776-2983-48a8-b509-baeac41711dd",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8781ecf0-eb14-424f-af96-b0dc3b8278aa",
+              "name": "Result",
+              "value": "=Задача №{{ $json.id }} — {{ $json.title.toUpperCase() }}\n\n(ВЫПОЛНЕНО ✅)",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        512,
+        -208
+      ],
+      "id": "84a1af78-4242-47b3-98b5-998e15004e84",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "45853d20-ee80-4a5f-83f2-11b6774642a6",
+              "leftValue": "={{ $json.completed }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        240,
+        -96
+      ],
+      "id": "6e17d4b9-ddf8-4432-ad00-1efea94e5bf8",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8781ecf0-eb14-424f-af96-b0dc3b8278aa",
+              "name": "Result",
+              "value": "=Задача №{{ $json.id }} — {{ $json.title.toUpperCase() }}\n\n(В РАБОТЕ ⏳)",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        512,
+        16
+      ],
+      "id": "12607002-195f-4505-be4b-855a04b2af5d",
+      "name": "Edit Fields2"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "40d98a1dbd886db6abaca2a05bbd6fd30721ab2022f0c23f0a685f6373ac50e0"
+  }
+}
